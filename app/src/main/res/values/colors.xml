@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_primary">#FFFFFF</color>
+    <color name="bg_secondary">#F8F8FA</color>
+    <color name="bg_tertiary">#F1F1F4</color>
+    <color name="surface_inverse">#000000</color>
+    <color name="text_primary">#000000</color>
+    <color name="text_secondary">#52525B</color>
+    <color name="text_muted">#8E8E93</color>
+    <color name="brand_50">#FDF2F4</color>
+    <color name="brand_600">#991325</color>
+    <color name="brand_700">#7A0F1E</color>
+    <color name="border_subtle">#E4E4E7</color>
+    <color name="status_success">#15803D</color>
+    <color name="status_success_bg">#F0FDF4</color>
+    <color name="status_warning">#B45309</color>
+    <color name="status_warning_bg">#FFFBEB</color>
+    <color name="status_error">#B91C1C</color>
+    <color name="status_error_bg">#FEF2F2</color>
+</resources>

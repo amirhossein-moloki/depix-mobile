@@ -1,0 +1,100 @@
+Build1=Default,ir.depix.leads
+File1=
+FileGroup1=Default Group
+Group=Default Group
+Library1=core
+Library2=b4xpages
+Library3=okhttputils2
+Library4=json
+Library5=firebasenotifications
+Library6=nb6
+Library7=runtimepermissions
+Library8=xui
+Library9=phone
+Library10=stringutils
+ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/android/forum/threads/78364~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~SetApplicationAttribute(android:supportsRtl, "true")~\n~SetApplicationAttribute(android:usesCleartextTraffic, "true")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~AddPermission(android.permission.INTERNET)~\n~AddPermission(android.permission.POST_NOTIFICATIONS)~\n~CreateResourceFromFile(Macro, FirebaseAnalytics.GooglePlayBase)~\n~CreateResourceFromFile(Macro, FirebaseNotifications.FirebaseNotifications)~\n~
+Module1=|relative|B4XMainPage
+Module2=|relative|B4XPageLogin
+Module3=|relative|B4XPageLeadDetail
+Module4=|relative|Starter
+Module5=|relative|FirebaseMessaging
+Module6=|relative|ApiClient
+Module7=|relative|AuthStore
+Module8=|relative|Theme
+Module9=|relative|Models
+NumberOfFiles=0
+NumberOfLibraries=10
+NumberOfModules=9
+Version=12.8
+@EndOfDesignText@
+#Region  Project Attributes 
+	#ApplicationLabel: Depix Leads
+	#VersionCode: 1
+	#VersionName: 1.0.0
+	#SupportedOrientations: portrait
+	#CanInstallToExternalStorage: False
+#End Region
+
+#Region  Activity Attributes 
+	#FullScreen: False
+	#IncludeTitle: False
+#End Region
+
+Sub Process_Globals
+	Public ActionBarHomeClicked As Boolean
+End Sub
+
+Sub Globals
+
+End Sub
+
+Sub Activity_Create(FirstTime As Boolean)
+	Dim pm As B4XPagesManager
+	pm.Initialize(Activity)
+	HandleNotificationIntent(Activity.GetStartingIntent)
+End Sub
+
+Sub Activity_Resume
+	B4XPages.Delegate.Activity_Resume
+	HandleNotificationIntent(Activity.GetStartingIntent)
+End Sub
+
+Sub Activity_Pause (UserClosed As Boolean)
+	B4XPages.Delegate.Activity_Pause
+End Sub
+
+Sub Activity_PermissionResult (Permission As String, Result As Boolean)
+	B4XPages.Delegate.Activity_PermissionResult(Permission, Result)
+End Sub
+
+Sub Create_Menu (Menu As Object)
+	B4XPages.Delegate.Create_Menu(Menu)
+End Sub
+
+#If JAVA
+public boolean _onCreateOptionsMenu(android.view.Menu menu) {
+	 processBA.raiseEvent(null, "create_menu", menu);
+	 return true;
+}
+#End If
+
+' باز کردن صفحه جزئیات در صورت کلیک روی ناتیفیکیشن FCM
+Private Sub HandleNotificationIntent(in As Intent)
+	If in.IsInitialized = False Then Return
+	Dim leadId As String = ""
+	If in.HasExtra("lead_id") Then
+		leadId = in.GetExtra("lead_id")
+	Else If in.HasExtra("Notification_Tag") Then
+		Dim tag As String = in.GetExtra("Notification_Tag")
+		If tag.StartsWith("lead:") Then
+			leadId = tag.SubString(5)
+		End If
+	End If
+	If leadId <> "" Then
+		in.RemoveExtra("lead_id")
+		in.RemoveExtra("Notification_Tag")
+		If AuthStore.IsLoggedIn Then
+			B4XPages.MainPage.OpenLeadFromNotification(leadId)
+		End If
+	End If
+End Sub
