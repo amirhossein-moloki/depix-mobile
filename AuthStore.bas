@@ -12,7 +12,12 @@ End Sub
 
 Public Sub Init
 	If File.Exists(File.DirInternal, STORE_FILE) Then
-		Store = File.ReadMap(File.DirInternal, STORE_FILE)
+		Try
+			Store = File.ReadMap(File.DirInternal, STORE_FILE)
+		Catch
+			Log("AuthStore read error: " & LastException.Message)
+			Store.Initialize
+		End Try
 	Else
 		Store.Initialize
 	End If

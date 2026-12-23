@@ -1,39 +1,52 @@
 B4A=true
 Group=Default Group
 ModulesStructureVersion=1
-Type=Service
+Type=Receiver
 Version=12.8
 @EndOfDesignText@
-#Region  Service Attributes 
-	#StartAtBoot: False
-#End Region
-
 Sub Process_Globals
 	Private fm As FirebaseMessaging
 End Sub
 
-Sub Service_Create
-	fm.Initialize("fm")
+Private Sub Receiver_Receive (FirstTime As Boolean, StartingIntent As Intent)
+	Try
+		If FirstTime Or fm.IsInitialized = False Then
+			fm.Initialize("fm")
+		End If
+		If StartingIntent.IsInitialized Then
+			fm.HandleIntent(StartingIntent)
+		End If
+	Catch
+		Log("FirebaseMessaging Receiver_Receive error: " & LastException.Message)
+	End Try
 End Sub
 
 Public Sub SubscribeToTopics
-	fm.SubscribeToTopic("general")
-	If fm.Token <> "" Then
-		AuthStore.SaveFcmToken(fm.Token)
-	End If
-End Sub
-
-Sub Service_Start (StartingIntent As Intent)
-	If StartingIntent.IsInitialized Then fm.HandleIntent(StartingIntent)
-	Sleep(0)
-	Service.StopAutomaticForeground
+	Try
+		If fm.IsInitialized = False Then
+			fm.Initialize("fm")
+		End If
+		fm.SubscribeToTopic("general")
+		If fm.Token <> "" Then
+			AuthStore.SaveFcmToken(fm.Token)
+			If AuthStore.IsLoggedIn Then
+				Wait For (Starter.GetApi.RegisterFcmToken(fm.Token)) Complete (res As ApiResult)
+			End If
+		End If
+	Catch
+		Log("FirebaseMessaging SubscribeToTopics error: " & LastException.Message)
+	End Try
 End Sub
 
 Sub fm_TokenRefresh (Token As String)
-	AuthStore.SaveFcmToken(Token)
-	If AuthStore.IsLoggedIn Then
-		Wait For (ApiClient.RegisterFcmToken(Token)) Complete (res As ApiResult)
-	End If
+	Try
+		AuthStore.SaveFcmToken(Token)
+		If AuthStore.IsLoggedIn Then
+			Wait For (Starter.GetApi.RegisterFcmToken(Token)) Complete (res As ApiResult)
+		End If
+	Catch
+		Log("FirebaseMessaging TokenRefresh error: " & LastException.Message)
+	End Try
 End Sub
 
 Sub fm_MessageArrived (Message As RemoteMessage)
@@ -50,22 +63,39 @@ Sub fm_MessageArrived (Message As RemoteMessage)
 
 	ShowLeadNotification(title, body, leadId)
 
-	If AuthStore.IsLoggedIn Then
+	If B4XPages.IsInitialized And AuthStore.IsLoggedIn Then
 		CallSubDelayed(B4XPages.MainPage, "RefreshFromPush")
 	End If
 End Sub
 
 Private Sub ShowLeadNotification(title As String, body As String, leadId As String)
-	Dim n As NB6
-	' کانال با شناسه دقیق leads و اهمیت HIGH مطابق مستندات بک‌اند
-	n.Initialize("leads", "درخواست‌های مشتریان", "HIGH")
-	n.Color(Theme.COLOR_BRAND_600)
-	n.SetDefaults(True, True, True)
-	n.AutoCancel(True)
-	n.SmallIcon(CreateNotificationIcon)
-	Dim tag As String = ""
-	If leadId <> "" Then tag = "lead:" & leadId
-	n.Build(title, body, tag, Main).Notify(Abs(leadId.GetHashCode) Mod 10000 + 1)
+	Try
+		Dim n As NB6
+		' کانال با شناسه دقیق leads و اهمیت HIGH مطابق مستندات بک‌اند
+		n.Initialize("leads", "درخواست‌های مشتریان", "HIGH")
+		n.Color(Theme.COLOR_BRAND_600)
+		n.SetDefaults(True, True, True)
+		n.AutoCancel(True)
+		n.SmallIcon(CreateNotificationIcon)
+		Dim tag As String = ""
+		If leadId <> "" Then tag = "lead:" & leadId
+		n.Build(title, body, tag, Main).Notify(ComputeNotificationId(leadId))
+	Catch
+		Log("FirebaseMessaging ShowLeadNotification error: " & LastException.Message)
+	End Try
+End Sub
+
+Private Sub ComputeNotificationId(leadId As String) As Int
+	If leadId = "" Then Return 1
+	If IsNumber(leadId) Then
+		Dim idNum As Long = leadId
+		Return Abs(idNum Mod 10000) + 1
+	End If
+	Dim h As Int = 0
+	For i = 0 To leadId.Length - 1
+		h = (h * 31 + Asc(leadId.CharAt(i))) Mod 10000
+	Next
+	Return Abs(h) + 1
 End Sub
 
 Private Sub CreateNotificationIcon As Bitmap
@@ -75,8 +105,4 @@ Private Sub CreateNotificationIcon As Bitmap
 	cvs.Initialize2(bmp)
 	cvs.DrawCircle(12dip, 12dip, 10dip, Theme.COLOR_TEXT_INVERSE, True, 0)
 	Return bmp
-End Sub
-
-Sub Service_Destroy
-
 End Sub

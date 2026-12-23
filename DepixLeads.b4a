@@ -1,6 +1,4 @@
 Build1=Default,ir.depix.leads
-File1=
-FileGroup1=Default Group
 Group=Default Group
 Library1=core
 Library2=b4xpages
@@ -12,7 +10,8 @@ Library7=runtimepermissions
 Library8=xui
 Library9=phone
 Library10=stringutils
-ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/android/forum/threads/78364~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~SetApplicationAttribute(android:supportsRtl, "true")~\n~SetApplicationAttribute(android:usesCleartextTraffic, "true")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~AddPermission(android.permission.INTERNET)~\n~AddPermission(android.permission.POST_NOTIFICATIONS)~\n~CreateResourceFromFile(Macro, FirebaseAnalytics.GooglePlayBase)~\n~CreateResourceFromFile(Macro, FirebaseNotifications.FirebaseNotifications)~\n~
+Library11=firebaseanalytics
+ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/android/forum/threads/78364~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~SetApplicationAttribute(android:supportsRtl, "true")~\n~SetApplicationAttribute(android:usesCleartextTraffic, "true")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~AddPermission(android.permission.INTERNET)~\n~AddPermission(android.permission.POST_NOTIFICATIONS)~\n~CreateResourceFromFile(Macro, FirebaseAnalytics.GooglePlayBase)~\n~CreateResourceFromFile(Macro, FirebaseAnalytics.Firebase)~\n~CreateResourceFromFile(Macro, FirebaseAnalytics.FirebaseAnalytics)~\n~CreateResourceFromFile(Macro, FirebaseNotifications.FirebaseNotifications)~\n~
 Module1=|relative|B4XMainPage
 Module2=|relative|B4XPageLogin
 Module3=|relative|B4XPageLeadDetail
@@ -23,7 +22,7 @@ Module7=|relative|AuthStore
 Module8=|relative|Theme
 Module9=|relative|Models
 NumberOfFiles=0
-NumberOfLibraries=10
+NumberOfLibraries=11
 NumberOfModules=9
 Version=12.8
 @EndOfDesignText@
@@ -42,6 +41,7 @@ Version=12.8
 
 Sub Process_Globals
 	Public ActionBarHomeClicked As Boolean
+	Type ApiResult(Success As Boolean, StatusCode As Int, Body As String, Data As Map, ErrorMessage As String)
 End Sub
 
 Sub Globals
@@ -67,6 +67,16 @@ Sub Activity_PermissionResult (Permission As String, Result As Boolean)
 	B4XPages.Delegate.Activity_PermissionResult(Permission, Result)
 End Sub
 
+Sub Activity_KeyPress (KeyCode As Int) As Boolean
+	Return B4XPages.Delegate.Activity_KeyPress(KeyCode)
+End Sub
+
+Sub Activity_ActionBarHomeClick
+	ActionBarHomeClicked = True
+	B4XPages.Delegate.Activity_ActionBarHomeClick
+	ActionBarHomeClicked = False
+End Sub
+
 Sub Create_Menu (Menu As Object)
 	B4XPages.Delegate.Create_Menu(Menu)
 End Sub
@@ -83,18 +93,26 @@ Private Sub HandleNotificationIntent(in As Intent)
 	If in.IsInitialized = False Then Return
 	Dim leadId As String = ""
 	If in.HasExtra("lead_id") Then
-		leadId = in.GetExtra("lead_id")
-	Else If in.HasExtra("Notification_Tag") Then
-		Dim tag As String = in.GetExtra("Notification_Tag")
-		If tag.StartsWith("lead:") Then
-			leadId = tag.SubString(5)
+		Dim rawLead As Object = in.GetExtra("lead_id")
+		If rawLead <> Null Then
+			Dim s As String = rawLead
+			s = s.Trim
+			If s <> "" And s.ToLowerCase <> "null" Then leadId = s
 		End If
-	End If
-	If leadId <> "" Then
 		in.RemoveExtra("lead_id")
-		in.RemoveExtra("Notification_Tag")
-		If AuthStore.IsLoggedIn Then
-			B4XPages.MainPage.OpenLeadFromNotification(leadId)
+	End If
+	If in.HasExtra("Notification_Tag") Then
+		Dim rawTag As Object = in.GetExtra("Notification_Tag")
+		If rawTag <> Null And leadId = "" Then
+			Dim tag As String = rawTag
+			tag = tag.Trim
+			If tag.StartsWith("lead:") Then
+				leadId = tag.SubString(5).Trim
+			End If
 		End If
+		in.RemoveExtra("Notification_Tag")
+	End If
+	If leadId <> "" And B4XPages.IsInitialized Then
+		CallSubDelayed2(B4XPages.MainPage, "OpenLeadFromNotification", leadId)
 	End If
 End Sub

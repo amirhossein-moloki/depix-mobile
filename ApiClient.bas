@@ -1,23 +1,32 @@
 B4A=true
 Group=Default Group
 ModulesStructureVersion=1
-Type=StaticCode
+Type=Class
 Version=12.8
 @EndOfDesignText@
 ' کلاینت متمرکز HTTP با مدیریت خطا و رفرش خودکار توکن روی 401
-Sub Process_Globals
+Sub Class_Globals
 	' آدرس پایه سرور بک‌اند را پیش از بیلد نهایی تنظیم کنید
 	Public BASE_URL As String = "https://api.depix.ir"
-	Type ApiResult(Success As Boolean, StatusCode As Int, Body As String, Data As Map, ErrorMessage As String)
 	Private IsRefreshing As Boolean = False
+End Sub
+
+Public Sub Initialize
+
 End Sub
 
 Public Sub Login(username As String, password As String) As ResumableSub
 	Dim body As Map = CreateMap("username": username, "password": password)
 	Wait For (Request("POST", "/api/v1/auth/login", body, False, False)) Complete (res As ApiResult)
 	If res.Success And res.Data.IsInitialized Then
-		Dim userMap As Map = res.Data.Get("user")
-		If userMap.IsInitialized And Models.SafeStr(userMap, "role", "") <> "admin" Then
+		Dim isAdmin As Boolean = False
+		If res.Data.ContainsKey("user") And res.Data.Get("user") <> Null Then
+			Dim userMap As Map = res.Data.Get("user")
+			If userMap.IsInitialized And Models.SafeStr(userMap, "role", "") = "admin" Then
+				isAdmin = True
+			End If
+		End If
+		If isAdmin = False Then
 			res.Success = False
 			res.ErrorMessage = "این اپلیکیشن فقط برای حساب‌های ادمین فعال است."
 			Return res
@@ -107,11 +116,10 @@ Private Sub Request(method As String, path As String, bodyMap As Map, requireAut
 			j.PatchString(url, jsonStr)
 			j.GetRequest.SetContentType("application/json; charset=utf-8")
 		Case "DELETE"
+			j.Delete(url)
 			If jsonStr <> "" Then
 				j.GetRequest.InitializeDelete2(url, jsonStr.GetBytes("UTF8"))
 				j.GetRequest.SetContentType("application/json; charset=utf-8")
-			Else
-				j.Delete(url)
 			End If
 	End Select
 
@@ -125,7 +133,13 @@ Private Sub Request(method As String, path As String, bodyMap As Map, requireAut
 
 	Wait For (j) JobDone(j As HttpJob)
 	Dim statusCode As Int = 0
-	If j.Response.IsInitialized Then statusCode = j.Response.StatusCode
+	Try
+		If j.Response <> Null And j.Response.IsInitialized Then
+			statusCode = j.Response.StatusCode
+		End If
+	Catch
+		statusCode = 0
+	End Try
 	Dim res As ApiResult
 	res.Initialize
 	res.StatusCode = statusCode
@@ -156,7 +170,9 @@ Private Sub Request(method As String, path As String, bodyMap As Map, requireAut
 			Return retryRes
 		Else
 			AuthStore.ClearSession
-			B4XPages.ShowPageAndRemovePreviousPages("LoginPage")
+			If B4XPages.IsInitialized Then
+				CallSubDelayed(B4XPages.MainPage, "HandleSessionExpired")
+			End If
 			res.Success = False
 			res.ErrorMessage = "نشست شما منقضی شده است. لطفاً دوباره وارد شوید."
 			Return res
