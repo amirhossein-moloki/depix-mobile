@@ -136,7 +136,7 @@ class MainActivity : AppCompatActivity() {
             val p = UiHelpers.dp(this@MainActivity, 12)
             setPadding(p, UiHelpers.dp(this@MainActivity, 10), p, UiHelpers.dp(this@MainActivity, 10))
         }
-        header.addView(UiHelpers.makeLabel("درخواست‌های Depix", 18f, UiHelpers.TEXT_PRIMARY, bold = true),
+        header.addView(UiHelpers.makeLabel(this, "درخواست‌های Depix", 18f, UiHelpers.TEXT_PRIMARY, bold = true),
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         val btnRefresh = UiHelpers.makeButton(this, "بروزرسانی", UiHelpers.BG_TERTIARY, UiHelpers.TEXT_PRIMARY, 6)
         btnRefresh.setOnClickListener { refreshAll() }
@@ -194,7 +194,7 @@ class MainActivity : AppCompatActivity() {
         })
         renderTypeChips()
 
-        lblMsg = UiHelpers.makeLabel("", 13f, UiHelpers.TEXT_SECONDARY, center = true).apply {
+        lblMsg = UiHelpers.makeLabel(this, "", 13f, UiHelpers.TEXT_SECONDARY, center = true).apply {
             visibility = View.GONE
             setPadding(16, 24, 16, 24)
         }
@@ -291,8 +291,8 @@ class MainActivity : AppCompatActivity() {
             cards.forEachIndexed { idx, (cap, valInt, color) ->
                 val box = UiHelpers.makeCard(this, 12).apply {
                     setPadding(4, UiHelpers.dp(this@MainActivity, 6), 4, UiHelpers.dp(this@MainActivity, 6))
-                    addView(UiHelpers.makeLabel(valInt.toString(), 17f, color, bold = true, center = true))
-                    addView(UiHelpers.makeLabel(cap, 11f, UiHelpers.TEXT_SECONDARY, center = true))
+                    addView(UiHelpers.makeLabel(this@MainActivity, valInt.toString(), 17f, color, bold = true, center = true))
+                    addView(UiHelpers.makeLabel(this@MainActivity, cap, 11f, UiHelpers.TEXT_SECONDARY, center = true))
                 }
                 summaryRow.addView(box, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                     if (idx < cards.lastIndex) marginEnd = UiHelpers.dp(this@MainActivity, 6)
@@ -334,9 +334,9 @@ class MainActivity : AppCompatActivity() {
                 setOnClickListener { openDetail(lead.id) }
             }
             val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            top.addView(UiHelpers.makeLabel(lead.fullName ?: "بدون نام", 15f, UiHelpers.TEXT_PRIMARY, bold = true),
+            top.addView(UiHelpers.makeLabel(this, lead.fullName ?: "بدون نام", 15f, UiHelpers.TEXT_PRIMARY, bold = true),
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            val badge = UiHelpers.makeLabel(LeadUiMapper.statusLabel(lead.status), 11f, LeadUiMapper.statusTextColor(lead.status), bold = true, center = true).apply {
+            val badge = UiHelpers.makeLabel(this, LeadUiMapper.statusLabel(lead.status), 11f, LeadUiMapper.statusTextColor(lead.status), bold = true, center = true).apply {
                 background = UiHelpers.roundedBg(this@MainActivity, LeadUiMapper.statusBgColor(lead.status), radiusDp = 999)
                 setPadding(UiHelpers.dp(this@MainActivity, 10), UiHelpers.dp(this@MainActivity, 3), UiHelpers.dp(this@MainActivity, 10), UiHelpers.dp(this@MainActivity, 3))
             }
@@ -344,15 +344,15 @@ class MainActivity : AppCompatActivity() {
             card.addView(top)
 
             val sub = "${LeadUiMapper.leadTypeLabel(lead.leadType)}  •  ${lead.phone ?: "-"}"
-            card.addView(UiHelpers.makeLabel(sub, 13f, UiHelpers.TEXT_SECONDARY).apply {
+            card.addView(UiHelpers.makeLabel(this, sub, 13f, UiHelpers.TEXT_SECONDARY).apply {
                 setPadding(0, UiHelpers.dp(this@MainActivity, 6), 0, UiHelpers.dp(this@MainActivity, 2))
             })
 
             val snippet = lead.projectType ?: lead.consultationTopic ?: lead.description ?: ""
             if (snippet.isNotBlank()) {
-                card.addView(UiHelpers.makeLabel(snippet, 12f, UiHelpers.TEXT_MUTED).apply { maxLines = 1 })
+                card.addView(UiHelpers.makeLabel(this, snippet, 12f, UiHelpers.TEXT_MUTED).apply { maxLines = 1 })
             }
-            card.addView(UiHelpers.makeLabel(LeadUiMapper.shortDate(lead.createdAt), 11f, UiHelpers.TEXT_MUTED).apply {
+            card.addView(UiHelpers.makeLabel(this, LeadUiMapper.shortDate(lead.createdAt), 11f, UiHelpers.TEXT_MUTED).apply {
                 setPadding(0, UiHelpers.dp(this@MainActivity, 4), 0, 0)
             })
 

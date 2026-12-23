@@ -39,8 +39,8 @@ class LoginActivity : AppCompatActivity() {
         }
         container.addView(card)
 
-        card.addView(UiHelpers.makeLabel("DEPIX ADMIN", 13f, UiHelpers.BRAND_600, bold = true))
-        card.addView(UiHelpers.makeLabel("ورود به پنل مدیریت", 20f, UiHelpers.TEXT_PRIMARY, bold = true).apply {
+        card.addView(UiHelpers.makeLabel(this, "DEPIX ADMIN", 13f, UiHelpers.BRAND_600, bold = true))
+        card.addView(UiHelpers.makeLabel(this, "ورود به پنل مدیریت", 20f, UiHelpers.TEXT_PRIMARY, bold = true).apply {
             setPadding(0, UiHelpers.dp(this@LoginActivity, 4), 0, UiHelpers.dp(this@LoginActivity, 20))
         })
 
@@ -57,7 +57,7 @@ class LoginActivity : AppCompatActivity() {
             bottomMargin = UiHelpers.dp(this@LoginActivity, 10)
         })
 
-        lblError = UiHelpers.makeLabel("", 12f, UiHelpers.ERROR).apply { visibility = View.GONE }
+        lblError = UiHelpers.makeLabel(this, "", 12f, UiHelpers.ERROR).apply { visibility = View.GONE }
         card.addView(lblError, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             bottomMargin = UiHelpers.dp(this@LoginActivity, 16)
         })

@@ -41,7 +41,7 @@ class LeadDetailActivity : AppCompatActivity() {
             val p = UiHelpers.dp(this@LeadDetailActivity, 12)
             setPadding(p, UiHelpers.dp(this@LeadDetailActivity, 10), p, UiHelpers.dp(this@LeadDetailActivity, 10))
         }
-        header.addView(UiHelpers.makeLabel("جزئیات درخواست", 17f, UiHelpers.TEXT_PRIMARY, bold = true),
+        header.addView(UiHelpers.makeLabel(this, "جزئیات درخواست", 17f, UiHelpers.TEXT_PRIMARY, bold = true),
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         val btnBack = UiHelpers.makeButton(this, "بازگشت", UiHelpers.BG_TERTIARY, UiHelpers.TEXT_PRIMARY, 6)
         btnBack.setOnClickListener { finish() }
@@ -63,11 +63,11 @@ class LeadDetailActivity : AppCompatActivity() {
 
     private fun loadLead() {
         contentBox.removeAllViews()
-        contentBox.addView(UiHelpers.makeLabel("در حال بارگذاری...", 14f, UiHelpers.TEXT_SECONDARY, center = true))
+        contentBox.addView(UiHelpers.makeLabel(this, "در حال بارگذاری...", 14f, UiHelpers.TEXT_SECONDARY, center = true))
         ApiClient.getLeadDetail(leadId) { res ->
             if (!res.success || res.data == null) {
                 contentBox.removeAllViews()
-                contentBox.addView(UiHelpers.makeLabel(res.errorMessage, 14f, UiHelpers.ERROR, center = true))
+                contentBox.addView(UiHelpers.makeLabel(this, res.errorMessage, 14f, UiHelpers.ERROR, center = true))
                 return@getLeadDetail
             }
             renderLead(res.data)
@@ -82,11 +82,11 @@ class LeadDetailActivity : AppCompatActivity() {
 
         // Contact Card
         val infoCard = UiHelpers.makeCard(this, 22)
-        infoCard.addView(UiHelpers.makeLabel(d.fullName ?: "-", 18f, UiHelpers.TEXT_PRIMARY, bold = true))
-        infoCard.addView(UiHelpers.makeLabel("${LeadUiMapper.leadTypeLabel(d.leadType)}  •  ${LeadUiMapper.shortDate(d.createdAt)}", 12f, UiHelpers.TEXT_MUTED).apply {
+        infoCard.addView(UiHelpers.makeLabel(this, d.fullName ?: "-", 18f, UiHelpers.TEXT_PRIMARY, bold = true))
+        infoCard.addView(UiHelpers.makeLabel(this, "${LeadUiMapper.leadTypeLabel(d.leadType)}  •  ${LeadUiMapper.shortDate(d.createdAt)}", 12f, UiHelpers.TEXT_MUTED).apply {
             setPadding(0, 4, 0, UiHelpers.dp(this@LeadDetailActivity, 10))
         })
-        infoCard.addView(UiHelpers.makeLabel("تلفن: ${phone.ifEmpty { "-" }}", 14f, UiHelpers.TEXT_PRIMARY))
+        infoCard.addView(UiHelpers.makeLabel(this, "تلفن: ${phone.ifEmpty { "-" }}", 14f, UiHelpers.TEXT_PRIMARY))
 
         if (phone.isNotEmpty()) {
             val actions = LinearLayout(this).apply {
@@ -98,42 +98,42 @@ class LeadDetailActivity : AppCompatActivity() {
             val tgPref = pref == "telegram"
 
             val btnCall = UiHelpers.makeButton(this, "تماس", if (callPref) UiHelpers.BRAND_600 else UiHelpers.SUCCESS_BG, if (callPref) UiHelpers.TEXT_INVERSE else UiHelpers.SUCCESS, 6)
-            btnCall.setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("tel:$phone"))) }
+            btnCall.setOnClickListener { openExternal("tel:$phone", "برنامه‌ای برای برقراری تماس پیدا نشد.") }
 
             val btnWa = UiHelpers.makeButton(this, "واتساپ", if (waPref) UiHelpers.BRAND_600 else UiHelpers.BG_TERTIARY, if (waPref) UiHelpers.TEXT_INVERSE else UiHelpers.TEXT_PRIMARY, 6)
-            btnWa.setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/${normalizeIntl(phone)}"))) }
+            btnWa.setOnClickListener { openExternal("https://wa.me/${normalizeIntl(phone)}", "امکان باز کردن واتساپ وجود ندارد.") }
 
             val btnTg = UiHelpers.makeButton(this, "تلگرام", if (tgPref) UiHelpers.BRAND_600 else UiHelpers.BG_TERTIARY, if (tgPref) UiHelpers.TEXT_INVERSE else UiHelpers.TEXT_PRIMARY, 6)
-            btnTg.setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/+${normalizeIntl(phone)}"))) }
+            btnTg.setOnClickListener { openExternal("https://t.me/+${normalizeIntl(phone)}", "امکان باز کردن تلگرام وجود ندارد.") }
 
             actions.addView(btnCall, LinearLayout.LayoutParams(0, UiHelpers.dp(this, 34), 1f).apply { marginEnd = UiHelpers.dp(this@LeadDetailActivity, 6) })
             actions.addView(btnWa, LinearLayout.LayoutParams(0, UiHelpers.dp(this, 34), 1f).apply { marginEnd = UiHelpers.dp(this@LeadDetailActivity, 6) })
             actions.addView(btnTg, LinearLayout.LayoutParams(0, UiHelpers.dp(this, 34), 1f))
             infoCard.addView(actions)
         }
-        infoCard.addView(UiHelpers.makeLabel("ایمیل: ${d.email ?: "-"}", 13f, UiHelpers.TEXT_SECONDARY))
-        infoCard.addView(UiHelpers.makeLabel("کانال ترجیحی: ${d.preferredContactChannel ?: "-"}", 13f, UiHelpers.TEXT_SECONDARY))
+        infoCard.addView(UiHelpers.makeLabel(this, "ایمیل: ${d.email ?: "-"}", 13f, UiHelpers.TEXT_SECONDARY))
+        infoCard.addView(UiHelpers.makeLabel(this, "کانال ترجیحی: ${d.preferredContactChannel ?: "-"}", 13f, UiHelpers.TEXT_SECONDARY))
         contentBox.addView(infoCard, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             bottomMargin = UiHelpers.dp(this@LeadDetailActivity, 12)
         })
 
         // Details Card
         val bodyCard = UiHelpers.makeCard(this, 22)
-        bodyCard.addView(UiHelpers.makeLabel("نوع پروژه: ${d.projectType ?: "-"}  |  زمان‌بندی: ${d.timeline ?: "-"}", 13f, UiHelpers.TEXT_PRIMARY))
-        bodyCard.addView(UiHelpers.makeLabel("موضوع مشاوره: ${d.consultationTopic ?: "-"}", 13f, UiHelpers.TEXT_SECONDARY))
+        bodyCard.addView(UiHelpers.makeLabel(this, "نوع پروژه: ${d.projectType ?: "-"}  |  زمان‌بندی: ${d.timeline ?: "-"}", 13f, UiHelpers.TEXT_PRIMARY))
+        bodyCard.addView(UiHelpers.makeLabel(this, "موضوع مشاوره: ${d.consultationTopic ?: "-"}", 13f, UiHelpers.TEXT_SECONDARY))
         val feats = d.requestedFeatures?.joinToString("، ")?.ifBlank { "-" } ?: "-"
-        bodyCard.addView(UiHelpers.makeLabel("امکانات درخواستی: $feats", 13f, UiHelpers.TEXT_SECONDARY))
-        bodyCard.addView(UiHelpers.makeLabel("توضیحات: ${d.description ?: "-"}", 13f, UiHelpers.TEXT_PRIMARY).apply {
+        bodyCard.addView(UiHelpers.makeLabel(this, "امکانات درخواستی: $feats", 13f, UiHelpers.TEXT_SECONDARY))
+        bodyCard.addView(UiHelpers.makeLabel(this, "توضیحات: ${d.description ?: "-"}", 13f, UiHelpers.TEXT_PRIMARY).apply {
             setPadding(0, UiHelpers.dp(this@LeadDetailActivity, 6), 0, UiHelpers.dp(this@LeadDetailActivity, 6))
         })
-        bodyCard.addView(UiHelpers.makeLabel("مبدأ: ${d.sourceService?.name ?: "-"} (${d.sourcePath ?: "-"})", 12f, UiHelpers.TEXT_MUTED))
+        bodyCard.addView(UiHelpers.makeLabel(this, "مبدأ: ${d.sourceService?.name ?: "-"} (${d.sourcePath ?: "-"})", 12f, UiHelpers.TEXT_MUTED))
         contentBox.addView(bodyCard, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             bottomMargin = UiHelpers.dp(this@LeadDetailActivity, 12)
         })
 
         // Edit Card
         val editCard = UiHelpers.makeCard(this, 22)
-        editCard.addView(UiHelpers.makeLabel("تغییر وضعیت و یادداشت ادمین", 15f, UiHelpers.TEXT_PRIMARY, bold = true))
+        editCard.addView(UiHelpers.makeLabel(this, "تغییر وضعیت و یادداشت ادمین", 15f, UiHelpers.TEXT_PRIMARY, bold = true))
         statusChipsRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         editCard.addView(HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
@@ -152,7 +152,7 @@ class LeadDetailActivity : AppCompatActivity() {
             bottomMargin = UiHelpers.dp(this@LeadDetailActivity, 8)
         })
 
-        lblFeedback = UiHelpers.makeLabel("", 12f, UiHelpers.SUCCESS).apply { visibility = View.GONE }
+        lblFeedback = UiHelpers.makeLabel(this, "", 12f, UiHelpers.SUCCESS).apply { visibility = View.GONE }
         editCard.addView(lblFeedback, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             bottomMargin = UiHelpers.dp(this@LeadDetailActivity, 8)
         })
@@ -199,6 +199,18 @@ class LeadDetailActivity : AppCompatActivity() {
                 lblFeedback.text = res.errorMessage
             }
             lblFeedback.visibility = View.VISIBLE
+        }
+    }
+
+    private fun openExternal(url: String, errorMsg: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: Exception) {
+            if (::lblFeedback.isInitialized) {
+                lblFeedback.setTextColor(UiHelpers.ERROR)
+                lblFeedback.text = errorMsg
+                lblFeedback.visibility = View.VISIBLE
+            }
         }
     }
 
